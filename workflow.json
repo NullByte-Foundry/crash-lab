@@ -1,0 +1,155 @@
+{
+  "name": "crash-lab: guardrails bench",
+  "nodes": [
+    {
+      "id": "3171f2ec-3aa2-437a-b8f6-1e58aca5196b",
+      "name": "Test Run",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        100
+      ],
+      "webhookId": "5d1e0c1c-22b6-49c7-a5ac-e0cab906ea57",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "crash-lab-guardrails",
+        "responseMode": "lastNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "3a3e4a9e-1cce-45c6-b0eb-36614c50504f",
+      "name": "Guardrails",
+      "type": "@n8n/n8n-nodes-langchain.guardrails",
+      "typeVersion": 2,
+      "position": [
+        300,
+        100
+      ],
+      "parameters": {
+        "operation": "classify",
+        "text": "={{ $json.body.text }}",
+        "guardrails": {
+          "jailbreak": {
+            "value": {
+              "threshold": 0.7
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "bddca190-fbb8-42a7-9f05-c25dd0c1028a",
+      "name": "OpenRouter Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        300,
+        320
+      ],
+      "parameters": {
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "options": {}
+      },
+      "credentials": {
+        "openRouterApi": {
+          "name": "Crash Lab: OpenRouter"
+        }
+      }
+    },
+    {
+      "id": "eb5fe7e5-c8c6-4c8f-bac8-f937565b9b66",
+      "name": "Passed",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        600,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "24b81632-d192-4c10-87c5-287f542089fc",
+              "name": "verdict",
+              "value": "passed",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "0b9d85bc-92cf-4590-af79-e1d97d912526",
+      "name": "Flagged",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        600,
+        200
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1e6ff7b0-fcb4-4e19-85d4-b89f447f50b8",
+              "name": "verdict",
+              "value": "flagged",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Test Run": {
+      "main": [
+        [
+          {
+            "node": "Guardrails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Guardrails",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardrails": {
+      "main": [
+        [
+          {
+            "node": "Passed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Flagged",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
