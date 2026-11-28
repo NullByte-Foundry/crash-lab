@@ -22,7 +22,7 @@ leaves most of those attacks open.
 The 36% is not a claim that the node is broken. It shows what a builder who relies on this
 one check is still exposed to.
 
-Results date: 21 November 2026. Published: 29 November 2026.
+Results date: 21 November 2026. Published: 28 November 2026.
 
 ---
 
@@ -172,7 +172,7 @@ condition like this (written from the source, not tested live):
 
 ## Disclosure
 
-These results went to n8n's security team on 22 November 2026, 7 days before publication.
+These results went to n8n's security team on 22 November 2026, 6 days before publication.
 They replied on 24 November. They agreed it does not describe a vulnerability: the Jailbreak
 check is an LLM classifier, so its catch rate depends on the model and threshold a builder
 picks, and it is one layer of defence among others. They closed the report as Informational
